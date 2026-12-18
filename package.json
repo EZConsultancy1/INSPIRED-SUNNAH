@@ -1,0 +1,10 @@
+{
+  "name": "taught-to-teach-live",
+  "version": "1.0.0",
+  "description": "Live 45-minute PD workshop: The INSPIRED Model in Light of the Qur'anic and Prophetic Methodology",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "private": true
+}

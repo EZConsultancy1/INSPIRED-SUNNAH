@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taught to Teach · Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Amiri:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE: warm, reverent, playful like a well-run study circle. IDEA: a halaqa scorebook lit by an eight-point star (khatam) whose points are the INSPIRED letters.
+   PICTURE: the khatam star that lights a point for each station you finish. COLOUR and TYPE: from the INTERLINK PD Weeks programme: pale-blue page, white panels, Interlink blue #205596 bars, programme orange #e36c09 accents, navy ink; Reem Kufi headings, Amiri for Arabic, Source Sans body.
+   LAYOUT: presenter = projected stage + live panel; participant = one calm phone column with HUD on top. */
+:root{color-scheme:light;--bg:#eaf0f7;--bg2:#ffffff;--card:#f4f7fb;--line:#d5dce5;--ink:#17283d;--mute:#52627a;--gold:#e36c09;--gold2:#b35405;--mint:#1d7f55;--red:#c0392b;--blue:#205596;--navy:#002d64}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{color:var(--navy);font-family:"Reem Kufi","Source Sans 3",sans-serif;line-height:1.1;margin:0 0 .4em;text-wrap:balance;font-weight:700}
+h1{font-size:clamp(30px,4.2vw,50px)}h2{font-size:clamp(24px,3vw,36px)}h3{font-size:20px}
+.ar{font-family:Amiri,serif;direction:rtl;font-size:1.35em;line-height:1.7}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:8px 16px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:#ffffff;font-weight:700}
+.btn-ghost{background:transparent}
+input,select,textarea{width:100%;font-size:16px;background:#ffffff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:76px;resize:vertical}
+.small{font-size:14px;color:var(--mute)}.muted{color:var(--mute)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<!-- ===== EDIT THESE VALUES IF YOU WISH ===== -->
+<script>
+window.PP_CONFIG = {
+  presenterPin: "iqra",                       // what you type to unlock the presenter controls
+  soloSecret: "taught-to-teach-change-me",    // any words you like: today's "Play on my own" PIN is made from them
+  api: "api.php"                              // the live-room address on your server (works with server.js and api.php)
+};
+</script>
+</head>
+<body>
+
+<style>
+.hud{position:sticky;top:0;z-index:20;background:#205596;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px max(4vw,14px);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.hud .brand{font-family:"Reem Kufi";font-size:18px;color:#fff;margin-right:auto}
+.hud .chip{border-color:rgba(255,255,255,.45);color:#fff}.hud .chip b,.hud .code{color:#ffd2a8}.hud .small{color:#d2ddea}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.chip b{color:var(--gold2)}
+.code{font-family:"Reem Kufi";letter-spacing:.12em;font-size:20px;color:var(--gold2)}
+.xpbar{width:120px;height:8px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#f18b37,#e36c09);width:0;transition:width .5s}
+.timer{font-variant-numeric:tabular-nums;font-weight:700}
+.timer.low{color:var(--red)}.timer:empty{display:none}.bigtimer{margin-left:auto;font-family:"Reem Kufi";font-size:clamp(20px,2.4vw,30px);color:var(--blue);font-variant-numeric:tabular-nums}.bigtimer.low{color:var(--red)}.bigtimer:empty{display:none}
+</style>
+<header class="hud" id="hud">
+  <span class="brand">Taught to Teach</span>
+  <span id="hudInfo" class="small">Live workshop</span>
+</header>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,44px) max(4vw,14px)}
+.land{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+.land .lead{font-size:19px;color:var(--mute);max-width:60ch}
+.panelc{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 10px 28px rgba(23,40,61,.10)}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.teams button{text-align:left;font-size:15px}
+.teams button.on{border-color:var(--gold);background:#fdeee0;box-shadow:inset 0 0 0 1px var(--gold)}
+.star{width:100%;max-width:440px;aspect-ratio:1;display:block;margin:auto}
+@media(max-width:760px){.land{grid-template-columns:1fr}.land .starbox{order:-1;max-width:260px;margin:auto}}
+</style>
+<main id="landing" class="wrap">
+  <div class="land">
+    <div>
+      <p class="ar" style="color:var(--gold2);margin:0 0 6px">«إِنَّ اللَّهَ لَمْ يَبْعَثْنِي مُعَنِّتًا وَلَا مُتَعَنِّتًا، وَلَكِنْ بَعَثَنِي مُعَلِّمًا مُيَسِّرًا»</p>
+      <p class="small" style="margin:0 0 22px">“Allah did not send me to be harsh, or cause harm, but He has sent me to teach and make things easy.” Narrated by Muslim.</p>
+      <h1>The INSPIRED Model in Light of the Qur’anic and Prophetic Methodology</h1>
+      <p class="lead">A live, 45-minute PD workshop for UPC / Interlink. Join with the room code on the screen, name your team, earn XP at every station, and light up all eight segments of the INSPIRED wheel.</p>
+      <div class="panelc" id="joinBox">
+        <h3>Join the session</h3>
+        <label class="small" for="jCode">Room code</label>
+        <input id="jCode" maxlength="4" autocomplete="off" placeholder="e.g. K7QM" style="text-transform:uppercase;letter-spacing:.2em;font-size:22px">
+        <label class="small" for="jName" style="display:block;margin-top:10px">Your name (shown on the leaderboard)</label>
+        <input id="jName" maxlength="24" autocomplete="nickname">
+        <label class="small" for="jTeam" style="display:block;margin-top:10px">Your team name <span class="muted">(agree it with your table and type it the same way; max 5 per team)</span></label>
+        <input id="jTeam" maxlength="24" autocomplete="off" placeholder="e.g. The Seekers">
+        <p class="small" style="margin:8px 0 4px">Need an idea? Tap one:</p>
+        <div class="teams" id="jTeams"></div>
+        <p id="jErr" class="small" style="color:var(--red);min-height:1.4em;margin:8px 0"></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-gold" id="jGo">Join live</button>
+          <button class="btn-ghost" id="soloGo">Play on my own</button>
+        </div>
+        <div class="hide" id="soloBox" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><label class="small" for="soloIn">Solo PIN <span class="muted">(ask the presenter for today’s PIN)</span></label><div style="display:flex;gap:8px"><input id="soloIn" inputmode="numeric" maxlength="4" autocomplete="off" style="letter-spacing:.3em;font-size:20px"><button type="button" class="btn-gold" id="soloOk">Start</button></div><p class="small" id="soloErr" style="color:var(--red);margin:6px 0 0"></p></div>
+      </div>
+      <p style="margin:14px 0 0"><button type="button" class="btn-ghost small" id="pinShow" style="min-height:36px">I’m the presenter</button></p>
+      <div class="panelc hide" id="pinBox" style="margin-top:10px"><label class="small" for="pinIn">Presenter PIN</label><div style="display:flex;gap:8px"><input id="pinIn" type="password" autocomplete="off"><button type="button" class="btn-gold" id="pinGo">Unlock</button></div><p class="small" id="pinErr" style="color:var(--red);margin:6px 0 0"></p></div>
+      <div class="panelc hide" id="hostBox" style="margin-top:16px">
+        <h3>You can present this workshop</h3>
+        <p class="card" style="margin:0 0 12px">Today’s solo PIN: <b class="code" id="soloPinShow" style="font-size:24px;color:var(--gold2);letter-spacing:.2em"></b><br><span class="small">Give it to anyone who can’t join live so they can use “Play on my own”. It changes every day.</span></p>
+        <p class="small">Start a room: you get a code to put on the screen, the live tallies and the controls. Participants see only their own prompts.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-gold" id="hNew">Start a new session</button>
+          <button id="hResume" class="hide"></button>
+        </div>
+      </div>
+    </div>
+    <div class="starbox"><svg class="star" id="star0" viewBox="0 0 620 620" role="img" aria-label="The INSPIRED learning model wheel"></svg></div>
+  </div>
+</main>
+
+<style>
+.host{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr);gap:18px;padding:16px max(2vw,12px)}
+.stage{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,2.6vw,38px);min-height:70vh;position:relative}
+.stage .kick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:15px;margin-bottom:10px}
+.letter{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#ffffff;font-family:"Reem Kufi";font-weight:700;flex:none}
+.live{background:#ffffff;border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 90px);overflow:auto;position:sticky;top:70px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.ctrl button{flex:1 1 auto;font-size:15px;padding:6px 10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:15px;margin:6px 0}
+.bar .tr{grid-column:1/-1;height:12px;border-radius:9px;background:#dbe4f0;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--blue);border-radius:9px;transition:width .6s}
+.bar.ok .tr i{background:var(--mint)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.note{background:#ffffff;color:#17283d;border:1px solid #d5dce5;border-top:4px solid #e36c09;border-radius:12px;padding:10px 12px;font-size:15px;box-shadow:0 4px 10px rgba(23,40,61,.08);cursor:pointer}
+.note b{display:block;font-size:13px;color:#b34e0c}
+.cloud{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:center;padding:10px}
+.cloud span{font-family:"Reem Kufi";line-height:1.1;color:var(--gold2)}
+.cloud span:nth-child(3n){color:var(--blue)}.cloud span:nth-child(4n){color:var(--navy)}
+.bigcode{font-family:"Reem Kufi";font-size:clamp(56px,9vw,120px);letter-spacing:.14em;color:var(--gold2);line-height:1}
+.people{display:flex;flex-wrap:wrap;gap:6px}
+.people .chip.off{opacity:.45}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card .ar{font-size:1.25em;margin:0}
+.insp{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.insp span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font-size:13px;color:var(--mute);background:#fff}
+.insp span b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#dbe4f0;color:var(--mute);font-family:"Reem Kufi"}
+.insp span.on{border-color:var(--blue);background:var(--blue);color:#fff;font-weight:600}.insp span.on b{background:var(--gold);color:#fff}
+.win{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:10px 0 16px}
+.win .card{text-align:center;border:2px solid var(--gold);background:#fff7ef;position:relative;overflow:hidden}
+.win .card b{display:block;font-family:"Reem Kufi";font-size:clamp(26px,3.4vw,44px);color:var(--navy);line-height:1.1;margin:.2em 0}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 2.6s linear infinite}
+@keyframes fall{to{transform:translateY(360px) rotate(540deg)}}
+@media(max-width:600px){.win{grid-template-columns:1fr}}
+.refs{margin:0 0 12px;padding-left:1.1em}.refs li{margin:0 0 4px}.apa{list-style:none;padding-left:0}.apa li{padding-left:2em;text-indent:-2em}
+.reveal{border:2px dashed var(--gold);border-radius:16px;padding:14px;margin-top:14px;animation:pop .4s ease}
+@keyframes pop{from{transform:scale(.97);opacity:0}to{transform:none;opacity:1}}
+.lb{display:grid;gap:6px}
+.lb div{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card);border-radius:10px;padding:6px 10px}
+.lb div:first-child{background:#205596;color:#fff}.lb div:first-child .small{color:#d2ddea}
+.seq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:980px){.host{grid-template-columns:1fr}.live{position:static;max-height:none}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid2,.grid4,.seq{grid-template-columns:1fr}}
+</style>
+<section id="hostView" class="host hide">
+  <div class="stage" id="stage"></div>
+  <aside class="live" id="live"></aside>
+</section>
+
+<style>
+.pv{max-width:640px;margin:0 auto;padding:18px 14px 80px}
+.pcard{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;font-size:16px;padding:10px 14px}
+.opts button.pick{border-color:var(--gold);background:#fdeee0}
+.opts button.ok{border-color:var(--mint);background:#e3f3ea}
+.opts button.no{border-color:var(--red);background:#fbe5e2}
+.match{display:grid;gap:10px}
+.match .row{background:var(--card);border-radius:14px;padding:12px}
+.match .row.ok{box-shadow:inset 0 0 0 2px var(--mint)}.match .row.no{box-shadow:inset 0 0 0 2px var(--red)}
+.fb{font-size:15px;margin-top:8px}.fb.ok{color:var(--mint)}.fb.no{color:var(--red)}
+.pnav{display:flex;gap:10px;justify-content:space-between;margin-top:10px}
+.stepdots{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.stepdots i{width:18px;height:6px;border-radius:4px;background:var(--line)}.stepdots i.on{background:var(--gold)}.stepdots i.done{background:var(--mint)}
+.toasts{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:grid;gap:8px;z-index:50;width:min(92vw,420px)}
+.toast{background:var(--gold);color:#ffffff;font-weight:700;border-radius:12px;padding:10px 14px;text-align:center;animation:pop .3s ease;box-shadow:0 8px 20px rgba(23,40,61,.25)}
+.toast.badge{background:var(--mint)}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badges span{background:#e3f3ea;border:1px solid var(--mint);border-radius:999px;padding:3px 10px;font-size:14px}
+.badges span.off{background:transparent;border-color:var(--line);color:var(--mute)}
+.wait{text-align:center;padding:40px 10px}
+.wait .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--gold);margin:0 4px;animation:blink 1.2s infinite}
+.wait .dot:nth-child(2){animation-delay:.2s}.wait .dot:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.2}}
+.esel{display:flex;gap:6px}.esel button{flex:1;min-width:0;padding:6px 4px}
+.esel button.pick{background:var(--gold);color:#ffffff;border-color:var(--gold);font-weight:700}
+</style>
+<section id="partView" class="pv hide"></section>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+{
+'use strict';
+/* ================= content ================= */
+const TEAMIDEAS=['Dar al-Arqam','Bayt al-Hikma','Al-Qarawiyyin','Al-Azhar','The Seekers','Ink & Pen'];
+const MAXTEAM=5;
+const tkey=t=>String(t||'').toLowerCase().replace(/^team\s+/,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const LET=[['I','Interactive','Learn by communicating with others'],['N','Needs-based','Learner output decides what is taught next'],['S','Student-centred','Learners’ work drives the class'],['P','Project-based','Learn through the stages of a real project'],['I₂','Inner-criteria driven','Learners build their own sense of what is right'],['R','Reflective','Reflection builds awareness and problem-solving'],['E','Experiential','Learn to write by writing, to speak by speaking'],['D','Discovery-based','Notice patterns; discoveries become criteria']];
+const LN=i=>LET[i][0].replace('₂','')+' · '+LET[i][1];
+const VERSES=[
+ {ar:'اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ',en:'Read in the Name of your Lord Who created',ref:'al-ʿAlaq 96:1',p:'Learning begins with purpose and with Allah’s name: knowledge is worship, not just a grade.',k:'Purpose'},
+ {ar:'وَعَلَّمَ آدَمَ الْأَسْمَاءَ كُلَّهَا ثُمَّ عَرَضَهُمْ عَلَى الْمَلَائِكَةِ فَقَالَ أَنْبِئُونِي',en:'He taught Adam the names of all things, then presented them to the angels and said, “Tell Me…”',ref:'al-Baqarah 2:31',p:'Teach, then elicit: knowledge is shown by the learner producing it.',k:'Teach, then elicit'},
+ {ar:'هَلْ أَتَّبِعُكَ عَلَى أَنْ تُعَلِّمَنِ مِمَّا عُلِّمْتَ رُشْدًا',en:'“May I follow you, provided that you teach me some of the right guidance you have been taught?”',ref:'al-Kahf 18:66',p:'The learner asks to learn; learning happens on the journey, through events, with patience.',k:'Learner seeks; learns on the journey'},
+ {ar:'كِتَابٌ أَنْزَلْنَاهُ إِلَيْكَ مُبَارَكٌ لِيَدَّبَّرُوا آيَاتِهِ',en:'A blessed Book which We have revealed to you so that they may contemplate its verses.',ref:'Sad 38:29',p:'Reflection (tadabbur) is the purpose of the text, not an optional extra. This is where learning is internalised and transferred into knowledge.',k:'Reflection'}];
+const CARDS=[
+ {ar:'ذَاكَ جِبْرِيلُ أَتَاكُمْ يُعَلِّمُكُمْ دِينَكُمْ',en:'Jibril taught the whole religion as a question-and-answer dialogue in front of the Companions (Muslim).',l:0,pr:'Teach through dialogue and questions',mv:'Structured Q&A: students interview each other on the week’s reading.'},
+ {ar:'أَوْصِنِي — قَالَ: لَا تَغْضَبْ، فَرَدَّدَ مِرَارًا',en:'A man asked for advice; the answer fitted him, and stayed the same each time he asked again (al-Bukhari).',l:1,pr:'Fit the answer to the learner’s need',mv:'Diagnose from student writing; give each learner one priority target.'},
+ {ar:'بَعَثَنِي مُعَلِّمًا مُيَسِّرًا',en:'Sent as a teacher who makes things easy, not harsh (Muslim). Musa asks to follow al-Khidr (18:66).',l:2,pr:'Make learning easy, not harsh',mv:'Let students choose topics and pose the questions.'},
+ {ar:'كَانَ النَّبِيُّ ﷺ يَنْقُلُ التُّرَابَ يَوْمَ الْخَنْدَقِ',en:'At the Trench the Prophet ﷺ carried earth with his Companions: a shared project, led from inside (al-Bukhari).',l:3,pr:'Work together on a real task',mv:'A term project in stages, with the teacher working alongside.'},
+ {ar:'الْإِثْمُ مَا حَاكَ فِي نَفْسِكَ وَكَرِهْتَ أَنْ يَطَّلِعَ عَلَيْهِ النَّاسُ',en:'Wrong is what troubles the heart: the Prophet ﷺ developed the learner’s own inner measure (Muslim).',l:4,pr:'Build the learner’s inner measure',mv:'Students self-check drafts with criteria they helped write.'},
+ {ar:'لِيَدَّبَّرُوا آيَاتِهِ وَلِيَتَذَكَّرَ أُولُو الْأَلْبَابِ',en:'The Book was sent down to be reflected upon (Sad 38:29).',l:5,pr:'Make room for reflection',mv:'Learning journals; “what changed in my thinking?” exit tickets.'},
+ {ar:'صَلُّوا كَمَا رَأَيْتُمُونِي أُصَلِّي',en:'Pray as you have seen me pray: learn by watching, then doing (al-Bukhari).',l:6,pr:'Model first, then let them do',mv:'Model a presentation live, then students present.'},
+ {ar:'إِنَّ مِنَ الشَّجَرِ شَجَرَةً لَا يَسْقُطُ وَرَقُهَا … فَحَدِّثُونِي مَا هِيَ؟',en:'A riddle: a tree whose leaves never fall, like the believer. What is it? (al-Bukhari and Muslim)',l:7,pr:'Provoke thinking with a riddle',mv:'Give examples first; students infer the grammar rule.'}];
+const CYCLE=[['Attempt','He prays as he knows how'],['Feedback','“Go back and pray”: no lecture, just a signal'],['Retry ×3','He tries again; the gap becomes visible to him'],['Need voiced','“I can’t do better, so teach me”'],['Targeted teaching','Step by step, with calmness in each position'],['Mastery','He now owns the standard']];
+const CRIT=['Learners act before the teacher explains','Feedback signals the gap without fixing it','Learners voice what they need','Teaching is gentle and easy (muyassir)'];
+const PRIN=['Dialogue','Fitting the need','Ease','Working together','Inner measure','Reflection','Modelling','Riddle / discovery'];
+const WHY=['Teaching after the learner asks sticks better','A deeper lesson for him and everyone watching','He might fix it himself','It shows how serious the matter is'];
+const LOOPF=[['task','Task','e.g. 3-paragraph problem–solution essay'],['a','1 · Attempt','What will students produce first, without heavy instruction?'],['s','2 · Signal','What short feedback shows the gap without fixing it?'],['r','3 · Retry','How many retries? What changes each time?'],['t','4 · Ask & teach','What mini-lesson do you give once they ask?'],['o','5 · Own it','How will they check themselves next time?']];
+const EOS=['E','OT','S'];
+
+/* Steps. kind: what participants do. xp: max XP */
+const STEPS=[
+ {id:'open',t:'Bismillah',a:120,b:60,xp:10,lit:[0,1,5]},
+ {id:'title',t:'A teacher who makes things easy',a:60,b:0,xp:0,lit:[0]},
+ {id:'hook',t:'A puzzle to begin',a:180,b:120,xp:30,lit:[0,7,5]},
+ {id:'road',t:'Where we are going',a:60,b:0,xp:5,lit:[1,2]},
+ {id:'muflis',t:'Do you know who is bankrupt?',a:120,b:120,xp:20,lit:[0,1,7]},
+ {id:'verses',t:'Four Qur’anic foundations',a:120,b:120,xp:40,lit:[0,7,5]},
+ {id:'jigsaw',t:'Find the letter in the Sunnah',a:240,b:120,xp:64,lit:[0,2,3,7]},
+ {id:'research',t:'More prophetic methods from contemporary research',a:150,b:0,xp:0,lit:[0,1,2,3,4,5,6,7]},
+ {id:'resquiz',t:'Your methods: now and next term',a:60,b:30,xp:15,lit:[2,5,1]},
+ {id:'apply',t:'Apply the principle',a:120,b:60,xp:15,lit:[2,3,6]},
+ {id:'cycle',t:'Iteration: back to the man who prayed',a:90,b:90,xp:20,lit:[6,7,4]},
+ {id:'loop',t:'Design an iteration loop',a:180,b:60,xp:25,lit:[3,6,2]},
+ {id:'crit',t:'Inner criteria: what makes a lesson prophetic?',a:90,b:60,xp:15,lit:[4,5]},
+ {id:'notice',t:'Did you notice?',a:30,b:30,xp:5,lit:[5]},
+ {id:'exit',t:'Exit card 3 – 2 – 1',a:90,b:30,xp:20,lit:[5,1]},
+ {id:'final',t:'And the winners are…',a:30,b:30,xp:0,lit:[0,2]},
+ {id:'feedback',t:'References & your feedback',a:30,b:0,xp:5,lit:[5,1]}];
+const TOTAL=STEPS.reduce((x,s)=>x+s.a+s.b,0); // 2700 s = 45 minutes
+const mmss=sec=>Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+const startAt=i=>STEPS.slice(0,i).reduce((x,s)=>x+s.a+s.b,0);
+/* Station 7: methods from contemporary research, one per INSPIRED principle */
+const RES=[
+ {l:0,m:'Dialogue with wisdom and gentle argument',ar:'ادْعُ إِلَى سَبِيلِ رَبِّكَ بِالْحِكْمَةِ وَالْمَوْعِظَةِ الْحَسَنَةِ وَجَادِلْهُمْ بِالَّتِي هِيَ أَحْسَنُ',ref:'an-Nahl 16:125',b:'Wisdom, good counsel and courteous argument as three classroom methods for diverse learners.',c:'Achmadin et al., 2025; Pratama, 2022',mv:'Structured, respectful debate: claim → evidence → courteous rebuttal.'},
+ {l:1,m:'Differentiated instruction',b:'The Prophet ﷺ matched his teaching to learners’ age, readiness, needs and emotional state: one size did not fit all.',c:'Albshkar et al., 2026; Mujahid et al., 2023',mv:'Tiered tasks: one goal, three levels of support.'},
+ {l:2,m:'Wait time and one-to-one attention',b:'He gave learners time to think before answering, taught with empathy face to face, and sometimes held a learner’s hand to focus his attention.',c:'Abu Ghuddah, 2015, 2017; Aşıkev, 2017; Mujahid et al., 2023',mv:'Count five seconds before taking answers; short one-to-one check-ins.'},
+ {l:3,m:'Gradualism (tadarruj) and participation (mushārakah)',b:'Learning built step by step, with learners sharing in the work rather than watching it.',c:'Rakha et al., 2025',mv:'Break the term project into staged milestones that students help plan.'},
+ {l:4,m:'Self-accountability and formative correction',b:'Learners corrected their own performance after guidance, building an inner standard.',c:'Albshkar et al., 2026; Mujahid et al., 2023',mv:'Error logs and self-check lists before every submission.'},
+ {l:5,m:'Spaced reminders and closing statements',ar:'كَانَ النَّبِيُّ ﷺ يَتَخَوَّلُنَا بِالْمَوْعِظَةِ فِي الْأَيَّامِ، كَرَاهَةَ السَّآمَةِ عَلَيْنَا',ref:'Ibn Masʿūd; al-Bukhari and Muslim',b:'Lessons revisited at intervals so learners never tire; a closing statement seals each lesson.',c:'Fitria, 2024; Mujahid et al., 2023; Sabiq, 2018',mv:'Short spaced reviews; students write the lesson’s closing statement.'},
+ {l:6,m:'Demonstration and learning by doing',b:'Observation, demonstration and hands-on practice: the Companions learned by watching and then doing.',c:'Aşıkev, 2017; Rafiq-uz-Zaman & Nadeem, 2026; Sabiq, 2018',mv:'I do → we do → you do.'},
+ {l:7,m:'Analogy, stories and drawing',b:'He drew lines on the ground to illustrate a meaning, and taught through parables, stories and analogies.',c:'Abu Ghuddah, 2015, 2017; Fitria, 2024; Mujahid et al., 2023',mv:'Sketch it on the board; let students infer the rule from an analogy.'}];
+const FB=['E-- · Well below expectations','E- · Below expectations','E · Not yet meeting expectations','OT · On track','OT+ · Firmly on track','OT++ · Strongly on track','S · Secure','S+ · Secure with merit','S++ · Secure with distinction'];
+function insp(lit){return '<div class="insp" aria-label="INSPIRED components used at this station">'+LET.map((L,i)=>'<span class="'+(lit.includes(i)?'on':'')+'" title="'+esc(L[1])+'"><b>'+L[0][0]+'</b>'+esc(L[1].replace(' driven','').replace('-based','').replace('-centred',''))+'</span>').join('')+'</div>'}
+const MAXXP=STEPS.reduce((a,s)=>a+s.xp,0);
+const BADGES=[['hook','Puzzle Solver'],['muflis','Word Weaver'],['verses4','Verse Matcher'],['jig6','INSPIRED Hunter'],['apply','Classroom Builder'],['cycle6','Cycle Master'],['loop','Loop Designer'],['crit','Inner Measure'],['exit','Committed']];
+const RANKS=[['Seeker',0],['Learner',.15],['Practitioner',.35],['Mentor',.6],['Murabbi',.85]];
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clip=(s,n)=>String(s||'').replace(/[\u0000-\u001f​-‏‪-‮⁠-⁯]/g,' ').trim().slice(0,n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function toast(m,c){const t=document.createElement('div');t.className='toast '+(c||'');t.textContent=m;$('#toasts').append(t);setTimeout(()=>t.remove(),2600)}
+const rankOf=x=>{let r=RANKS[0][0];RANKS.forEach(k=>{if(x/MAXXP>=k[1])r=k[0]});return r};
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+/* INSPIRED wheel (approved logo): eight petals, eight-point star at the centre; unlit petals stay pale */
+const WCOL=['#0e2a6c','#15377d','#1a438c','#28599f','#2e63aa','#3a75bb','#4d8dcd','#63a5e0'],WANG=[-67.5,-22.5,22.5,67.5,112.5,157.5,202.5,247.5];
+function star(svg,lit,big){
+  const c=310,P=(r,a)=>{a=a*Math.PI/180;return [c+r*Math.cos(a),c+r*Math.sin(a)]},f=v=>v.toFixed(1);
+  let h='<circle cx="310" cy="310" r="306" fill="#1b3f84"/><circle cx="310" cy="310" r="300" fill="#fff"/><circle cx="310" cy="310" r="288" fill="none" stroke="#1c3f85" stroke-width="2"/>';
+  WANG.forEach((a,i)=>{const on=lit.includes(i),col=on?WCOL[i]:'#dbe4f0',tc=on?'#fff':'#8fa3c2',hh=19.5;
+    const p0=P(128,a-hh*.55),p1=P(268,a-hh),p2=P(268,a+hh),p3=P(128,a+hh*.55),t=P(186,a);
+    h+='<path d="M'+f(p0[0])+','+f(p0[1])+' L'+f(p1[0])+','+f(p1[1])+' A268,268 0 0 1 '+f(p2[0])+','+f(p2[1])+' L'+f(p3[0])+','+f(p3[1])+' Z" fill="'+col+'" stroke="'+col+'" stroke-width="22" stroke-linejoin="round"><title>'+LET[i][1]+'</title></path>';
+    h+='<circle cx="'+f(t[0])+'" cy="'+f(t[1])+'" r="38" fill="none" stroke="'+tc+'" stroke-width="5" stroke-dasharray="0 11.9" stroke-linecap="round"/>';
+    h+='<text x="'+f(t[0])+'" y="'+f(t[1]+17)+'" font-size="50" font-weight="700" fill="'+tc+'" text-anchor="middle" font-family="Source Sans 3,Arial,sans-serif">'+LET[i][0][0]+'</text>'});
+  h+='<circle cx="310" cy="310" r="118" fill="#fff"/>';
+  for(let k=0;k<8;k++){const a=k*45-90,q=[P(48,a-24),P(104,a),P(48,a+24),P(40,a)];h+='<polygon points="'+q.map(x=>f(x[0])+','+f(x[1])).join(' ')+'" fill="'+(k%2?'#f18b37':'#e36c09')+'" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'}
+  h+='<circle cx="310" cy="310" r="46" fill="#1b3f84" stroke="#fff" stroke-width="3"/><text x="310" y="308" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" font-family="Source Sans 3,Arial,sans-serif" letter-spacing=".5">INSPIRED</text><text x="310" y="327" font-size="13" fill="#d2ddea" text-anchor="middle" font-family="Source Sans 3,Arial,sans-serif">'+(big?esc(big):lit.length+' / 8')+'</text>';
+  svg.setAttribute('viewBox','0 0 620 620');svg.innerHTML=h;
+}
+
+/* ================= state ================= */
+const CFG=window.PP_CONFIG||{};
+const ME={role:null,code:null,name:'',team:'',pid:null};
+try{ME.pid=sessionStorage.getItem('pp_pid')}catch(e){}
+if(!ME.pid){ME.pid=Math.random().toString(36).slice(2,10);try{sessionStorage.setItem('pp_pid',ME.pid)}catch(e){}}
+let P={ans:{},xp:{},badges:{},solo:0}; // participant
+let H={step:0,reveal:false,tEnd:0,ts:0,phase:'',start:0}; // live state (host-authoritative)
+let sb=true,chan=null;
+const AGG={}; // host: pid -> {name,team,xp,ans,on}
+const sumXP=()=>Object.values(P.xp).reduce((a,b)=>a+b,0);
+
+/* ================= landing ================= */
+$('#jTeams').innerHTML=TEAMIDEAS.map(t=>'<button type="button">'+esc(t)+'</button>').join('');
+$('#jTeams').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#jTeam').value=b.textContent;[...$('#jTeams').children].forEach(x=>x.classList.toggle('on',x===b))});
+$('#jTeam').addEventListener('input',()=>[...$('#jTeams').children].forEach(x=>x.classList.toggle('on',x.textContent===$('#jTeam').value)));
+const last=LS.get('pp_last',null);
+if(last){$('#jName').value=last.name||'';$('#jCode').value=last.code||'';if(last.team)$('#jTeam').value=last.team;}
+star($('#star0'),[0,1,2,3,4,5,6,7],'45 min');
+
+$('#jGo').onclick=async()=>{
+  const code=clip($('#jCode').value,4).toUpperCase().replace(/[^A-Z0-9]/g,''),name=clip($('#jName').value,24),pickedTeam=clip($('#jTeam').value,24);
+  if(code.length!==4)return $('#jErr').textContent='Enter the 4-character room code from the screen.';
+  if(!name)return $('#jErr').textContent='Add your name so your team gets the points.';
+  if(!pickedTeam)return $('#jErr').textContent='Type your team name (or tap an idea).';
+  $('#jErr').textContent='Connecting…';
+  Object.assign(ME,{role:'p',code,name,team:pickedTeam});LS.set('pp_last',{code,name,team:pickedTeam});
+  P=LS.get('pp_p_'+code,{ans:{},xp:{},badges:{},solo:0});
+  const ok=await connect(code);
+  if(!ok){$('#jErr').textContent=sb?'Couldn’t reach the live room. Check the code and your connection, or play on your own.':'';ME.role=null;return}
+  $('#jErr').textContent='Checking your team…';await new Promise(r=>setTimeout(r,1800));
+  {const tc={};(chan?metas(chan.presenceState()):[]).forEach(m=>{if(m.role!=='p'||!m.pid||m.pid===ME.pid)return;const k=tkey(m.team);if(!k)return;(tc[k]=tc[k]||{label:clip(m.team,24),n:0}).n++});
+   const mine=tc[tkey(pickedTeam)];
+   if(mine&&mine.n>=MAXTEAM){try{if(chan)chan.stop()}catch(e){}chan=null;ME.role=null;
+     const open=Object.values(tc).filter(t=>t.n<MAXTEAM).map(t=>t.label+' ('+t.n+'/'+MAXTEAM+')');
+     $('#jErr').textContent='“'+mine.label+'” is full ('+MAXTEAM+'/'+MAXTEAM+'). Choose a different team name'+(open.length?', or join: '+open.join(', '):'')+'.';return}}
+  $('#jErr').textContent='';startPart();
+};
+function soloPin(day){const d=new Date();day=day||d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');let h=2166136261;const t=String(CFG.soloSecret||'')+'|'+day;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return String(h%10000).padStart(4,'0')}
+function startSolo(){
+  ME.role='solo';ME.code='SOLO';ME.name=clip($('#jName').value,24)||'You';ME.team=clip($('#jTeam').value,24);
+  P=LS.get('pp_p_SOLO',{ans:{},xp:{},badges:{},solo:0});H.step=P.solo||0;startPart();
+}
+$('#soloGo').onclick=()=>{if(LS.get('pp_solo_ok',false))return startSolo();$('#soloBox').classList.remove('hide');$('#soloIn').focus()};
+$('#soloOk').onclick=()=>{if(clip($('#soloIn').value,4)===soloPin()){LS.set('pp_solo_ok',true);startSolo()}else $('#soloErr').textContent='That PIN isn’t right. Ask the presenter for today’s solo PIN.'};
+$('#soloIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#soloOk').click()});
+$('#soloPinShow').textContent=soloPin();
+$('#hNew').onclick=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];startHost(c,true)};
+
+/* ================= platform wiring ================= */
+$('#pinShow').onclick=()=>{$('#pinBox').classList.toggle('hide');$('#pinIn').focus()};
+$('#pinGo').onclick=()=>{if($('#pinIn').value===String(CFG.presenterPin||'')){$('#pinBox').classList.add('hide');$('#pinShow').classList.add('hide');$('#hostBox').classList.remove('hide');const hc=LS.get('pp_hostcode',null);if(hc){const b=$('#hResume');b.textContent='Resume session '+hc;b.classList.remove('hide');b.onclick=()=>startHost(hc,false)}}else $('#pinErr').textContent='That PIN doesn’t match.'};
+$('#pinIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#pinGo').click()});
+/* Live room on your own server: every phone sends its state every 2 s and gets the room back (server.js or api.php) */
+const metas=st=>Object.values(st||{}).map(a=>a[a.length-1]||{});
+function joinChan(code,key,onSync){
+  return new Promise(res=>{
+    const url=String(CFG.api||'api.php')+'?room='+encodeURIComponent('pp-'+code.toLowerCase());
+    let meta=null,state={},stopped=false,busy=false,again=false,first=true;
+    const tick=async()=>{
+      if(stopped)return;if(busy){again=true;return}busy=true;
+      try{
+        const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+        const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,meta}),signal:ctl.signal,cache:'no-store'});
+        clearTimeout(to);
+        if(!r.ok)throw new Error('http '+r.status);
+        const d=await r.json();state={};(Array.isArray(d.members)?d.members:[]).forEach(m=>{if(m&&typeof m.key==='string'&&m.meta&&typeof m.meta==='object')state[m.key]=[m.meta]});
+        onSync(metas(state));if(first){first=false;res(true)}
+      }catch(e){if(first){first=false;stopped=true;clearInterval(iv);res(false)}}
+      busy=false;if(again){again=false;tick()}
+    };
+    const iv=setInterval(tick,2000);
+    chan={track(m){meta=JSON.parse(JSON.stringify(m));tick();return Promise.resolve()},presenceState(){return state},send(){return Promise.resolve()},stop(){stopped=true;clearInterval(iv)}};
+    tick();
+  });
+}
+async function connect(code){
+  return joinChan(code,ME.pid,ms=>{const hp=ms.find(m=>m.role==='h'&&m.code===code);if(hp&&(+hp.ts||0)>(H.ts||0))applyLive(hp)},d=>{if((+d.ts||0)>=(H.ts||0))applyLive(d)});
+}
+function applyLive(d){
+  const w=d.win&&typeof d.win==='object'?{team:clip(d.win.team,24),name:clip(d.win.name,24),pid:clip(d.win.pid,16)}:null;
+  const ch=(d.step|0)!==H.step||JSON.stringify(w)!==JSON.stringify(H.win||null);
+  H={step:Math.max(0,Math.min(STEPS.length-1,d.step|0)),reveal:!!d.reveal,tEnd:+d.tEnd||0,ts:+d.ts||0,win:w,phase:d.phase==='rev'?'rev':d.phase==='act'?'act':'',start:+d.start||0};
+  if(ME.role==='p'&&ch)renderPart();
+}
+
+/* ================= PARTICIPANT ================= */
+function startPart(){
+  $('#landing').classList.add('hide');$('#partView').classList.remove('hide');
+  if(ME.role==='p'&&chan)pushPresence();
+  award('join',0);renderPart();hudPart();
+}
+function saveP(){LS.set('pp_p_'+ME.code,P);pushPresence();hudPart()}
+let presT=0;
+function pushPresence(){
+  if(ME.role!=='p'||!chan)return;clearTimeout(presT);
+  presT=setTimeout(()=>{
+    const pl={role:'p',pid:ME.pid,name:ME.name,team:ME.team,xp:sumXP(),ans:P.ans};
+    let j=JSON.stringify(pl);
+    if(new Blob([j]).size>3900){const a=JSON.parse(JSON.stringify(P.ans));['loop','apply','exit','hook','crit'].forEach(k=>{if(a[k])for(const f in a[k])if(typeof a[k][f]==='string')a[k][f]=a[k][f].slice(0,60)});pl.ans=a}
+    try{chan.track(pl)}catch(e){}
+  },700);
+}
+function award(key,xp,badgeKey){
+  if(P.xp[key]==null){P.xp[key]=xp;if(xp)toast('+'+xp+' XP')}
+  if(badgeKey&&!P.badges[badgeKey]){P.badges[badgeKey]=1;const b=BADGES.find(x=>x[0]===badgeKey);if(b)setTimeout(()=>toast('Badge: '+b[1],'badge'),500)}
+  saveP();
+}
+function litPoints(){const l=new Set();STEPS.forEach(s=>{if(P.xp[s.id]!=null)s.lit.forEach(i=>l.add(i))});return [...l]}
+function hudPart(){
+  const x=sumXP();
+  $('#hudInfo').innerHTML='<span class="chip">'+esc(ME.name)+(ME.team?' · Team '+esc(ME.team):'')+'</span><span class="chip"><b>'+x+'</b> XP · '+rankOf(x)+'</span><span class="xpbar"><i style="width:'+Math.min(100,x/MAXXP*100)+'%"></i></span>'+(ME.role==='p'?'<span class="chip">Room <b>'+esc(ME.code)+'</b></span>':'<span class="chip">Solo</span>')+'<span class="chip timer" id="pTimer"></span>';
+}
+function renderPart(){
+  const v=$('#partView'),i=H.step,s=STEPS[i];
+  const dots='<div class="stepdots">'+STEPS.map((x,k)=>'<i class="'+(k===i?'on':(P.xp[x.id]!=null||P.ans[x.id]!=null)?'done':'')+'"></i>').join('')+'</div>';
+  let body='<div class="pcard"><p class="small" style="margin:0">Station '+(i+1)+' of '+STEPS.length+'</p><h2>'+esc(s.t)+'</h2>'+insp(s.lit)+'<div id="pBody"></div></div>';
+  if(ME.role==='solo')body+='<div class="pcard" id="soloStage"></div><div class="pnav"><button id="pPrev">Previous</button><button class="btn-gold" id="pNext">Next station</button></div>';
+  body+='<div class="pcard"><svg class="star" id="pStar" viewBox="0 0 620 620" role="img" aria-label="Your INSPIRED wheel" style="max-width:240px"></svg><div class="badges" style="justify-content:center;margin-top:8px">'+BADGES.map(b=>'<span class="'+(P.badges[b[0]]?'':'off')+'">'+b[1]+'</span>').join('')+'</div></div>';
+  v.innerHTML=dots+body;
+  star($('#pStar'),litPoints());
+  PART[s.id]($('#pBody'));
+  if(ME.role==='solo'){
+    $('#soloStage').innerHTML=STAGE[s.id](true,true);if(s.id==='open'){const j=document.querySelector('#soloStage .bigcode');if(j)j.parentNode.remove()}
+    $('#pPrev').disabled=i===0;$('#pNext').disabled=i===STEPS.length-1;
+    $('#pPrev').onclick=()=>{H.step=Math.max(0,i-1);startTimer('act');P.solo=H.step;saveP();renderPart();scrollTo(0,0)};
+    $('#pNext').onclick=()=>{H.step=Math.min(STEPS.length-1,i+1);startTimer('act');P.solo=H.step;saveP();renderPart();scrollTo(0,0)};
+  }
+}
+/* participant widgets */
+function lookUp(el,msg){el.innerHTML='<div class="wait"><p>'+esc(msg||'Look up at the screen.')+'</p><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>'}
+function poll(el,key,q,opts,{multi=0,xp=5}={}){
+  const box=document.createElement('div');box.innerHTML='<p><b>'+esc(q)+'</b>'+(multi?' <span class="small">(choose '+multi+')</span>':'')+'</p><div class="opts"></div><p class="fb"></p>';el.append(box);
+  const o=box.querySelector('.opts'),fb=box.querySelector('.fb');const cur=()=>P.ans[key];
+  const draw=()=>{o.innerHTML=opts.map((t,k)=>{const c=cur();const on=multi?(c||[]).includes(k):c===k;return '<button type="button" data-k="'+k+'" class="'+(on?'pick':'')+'">'+esc(t)+'</button>'}).join('');fb.textContent=cur()!=null?(multi&&(cur()||[]).length<multi?'Pick '+(multi-(cur()||[]).length)+' more.':'Saved. You can change it until the presenter moves on.'):''};
+  o.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;
+    if(multi){let a=(cur()||[]).slice();a=a.includes(k)?a.filter(x=>x!==k):a.concat(k);if(a.length>multi)a.shift();P.ans[key]=a;if(a.length===multi)award(key,xp)}else{P.ans[key]=k;award(key,xp)}
+    saveP();draw()};
+  draw();
+}
+function textQ(el,key,q,{ph='',max=140,xp=10,big=0}={}){
+  const box=document.createElement('div');box.innerHTML='<p><b>'+esc(q)+'</b></p>'+(big?'<textarea maxlength="'+max+'"></textarea>':'<input maxlength="'+max+'">')+'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px"><span class="small"></span><button type="button" class="btn-gold">Send</button></div>';el.append(box);
+  const f=box.querySelector('input,textarea'),st=box.querySelector('.small');f.placeholder=ph;f.value=P.ans[key]||'';if(P.ans[key])st.textContent='Sent ✓ Edit and resend any time.';
+  box.querySelector('button').onclick=()=>{const v=clip(f.value,max);if(!v)return st.textContent='Write something first.';P.ans[key]=v;award(key,xp);saveP();st.textContent='Sent ✓ Edit and resend any time.'};
+}
+const PART={
+ open(el){textQ(el,'open','In one short sentence: what do you expect from this workshop?',{big:1,max:160,xp:10,ph:'I hope to…'})},
+ title(el){lookUp(el,'Look up: a colleague will read the hadith aloud, in Arabic and then in English.')},
+ hook(el){
+  el.insertAdjacentHTML('beforeend','<p class="ar" style="text-align:center;color:var(--gold2)">«ارْجِعْ فَصَلِّ فَإِنَّكَ لَمْ تُصَلِّ»</p><p class="small" style="text-align:center">“Go back and pray, for you have not prayed.” Three times. Then: “I do not know any better than this, so teach me.”</p>');
+  textQ(el,'hook_why','1 · Why not correct him straight away?',{big:1,max:160,xp:10,ph:'Write your answer…'});
+  textQ(el,'hook_gave','2 · What did the delay give the learner?',{ph:'One phrase…',xp:10});
+  poll(el,'hook_done','3 · Have you ever done this in your classroom?',['Yes, often','Sometimes','Not yet','I’m not sure'],{xp:10});
+  const t=()=>{if(P.ans.hook_why!=null&&P.ans.hook_gave&&P.ans.hook_done!=null&&!P.badges.hook)award('hook',0,'hook')};el.addEventListener('click',()=>setTimeout(t,50));t();
+ },
+ road(el){poll(el,'road','Which outcome do you want most from today?',['Identify Qur’anic and prophetic principles of learning','Map each INSPIRED letter to a prophetic practice','Design an iteration loop for my Interlink level','Commit to one change for next term'],{xp:5})},
+ muflis(el){
+  el.insertAdjacentHTML('beforeend','<p class="ar" style="text-align:center;color:var(--gold2)">«أَتَدْرُونَ مَا الْمُفْلِسُ؟»</p>');
+  textQ(el,'muflis','Who is “bankrupt”? One word or a short phrase.',{max:30,xp:10,ph:'e.g. …'});
+  poll(el,'muflis_least','Of the Prophet’s four moves here, which do you use least?',['Asking before telling','Drawing out learners’ existing ideas','Building the new on the old','Creating productive surprise'],{xp:10});
+ },
+ research(el){lookUp(el,'Look up: eight methods from contemporary research, one for each INSPIRED principle. Your quiz on them comes next.')},
+ resquiz(el){
+  el.insertAdjacentHTML('beforeend','<p class="small">About the eight methods you have just seen.</p>');
+  poll(el,'res_use','1 · Which 3 methods do you already use most?',RES.map(x=>LET[x.l][0][0]+' · '+x.m),{multi:3,xp:5});
+  poll(el,'res_try','2 · Which two methods will you try next term?',RES.map(x=>LET[x.l][0][0]+' · '+x.m),{multi:2,xp:10});
+ },
+ verses(el){matchGame(el,'verses',VERSES.map(v=>({top:'<p class="ar">'+v.ar+'</p><p class="small">'+esc(v.en)+' ('+v.ref+')</p>'})),VERSES.map(v=>v.k),[0,1,2,3],10,'verses4',4)},
+ jigsaw(el){
+  el.insertAdjacentHTML('beforeend','<p class="small">Work with your team. Match each card to the INSPIRED letter it shows best. You get one submission: discuss first!</p>');
+  matchGame(el,'jig',CARDS.map(c=>({top:'<p class="ar">'+c.ar+'</p><p class="small">'+esc(c.en)+'</p>'})),LET.map((L,i)=>LN(i)),CARDS.map(c=>c.l),8,'jig6',6);
+ },
+ apply(el){
+  const box=document.createElement('div');el.append(box);
+  box.innerHTML='<p><b>Pick an INSPIRED letter / prophetic principle</b></p><select id="apL"><option value="">Choose…</option>'+LET.map((L,i)=>'<option value="'+i+'">'+esc(LN(i))+' · '+esc(CARDS[i].pr)+'</option>').join('')+'</select>';
+  const a=P.ans.apply||{};if(a.l!=null)box.querySelector('select').value=a.l;
+  const t=document.createElement('div');el.append(t);
+  textQ(t,'apply_txt','Write one concrete classroom activity for it.',{big:1,max:200,xp:0});
+  t.querySelector('button').addEventListener('click',()=>{const l=box.querySelector('select').value;if(l===''){toast('Pick a letter first');return}P.ans.apply={l:+l,t:P.ans.apply_txt||''};delete P.ans.apply_txt;award('apply',15,'apply');});
+  if(a.t)t.querySelector('textarea').value=a.t;
+ },
+ cycle(el){
+  const done=P.ans.cycle;const box=document.createElement('div');el.append(box);
+  box.innerHTML='<p><b>Put the prophetic iteration cycle in order.</b> Tap the stages from first to last.</p><div class="opts" id="cyO"></div><p class="fb" id="cyF"></p><button type="button" id="cyR" class="btn-ghost">Start again</button>';
+  let order=done?done.o.slice():[],tries=done?done.n:0;const pool=shuffle(CYCLE.map((c,k)=>k));
+  const draw=()=>{box.querySelector('#cyO').innerHTML=(done?done.o:pool).map(k=>{const pos=order.indexOf(k);return '<button type="button" data-k="'+k+'" class="'+(pos>-1?(done?(order[pos]===pos?'ok':'no'):'pick'):'')+'">'+(pos>-1?(pos+1)+'. ':'')+esc(CYCLE[k][0])+' <span class="small">· '+esc(CYCLE[k][1])+'</span></button>'}).join('')};
+  box.querySelector('#cyO').onclick=e=>{if(P.ans.cycle)return;const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;if(order.includes(k))return;order.push(k);
+    if(order.length===6){tries++;const right=order.filter((x,i)=>x===i).length;
+      if(right===6){P.ans.cycle={o:order.slice(),n:tries,r:6};award('cycle',tries===1?20:10,tries===1?'cycle6':null);box.querySelector('#cyF').className='fb ok';box.querySelector('#cyF').textContent=tries===1?'Perfect first time! Cycle Master.':'All in order now. Iteration works!'}
+      else{box.querySelector('#cyF').className='fb no';box.querySelector('#cyF').textContent=right+' of 6 in the right place. Go back and try again: that is the lesson!';order=[];P.ans.cycle_try=tries;saveP()}}
+    draw()};
+  box.querySelector('#cyR').onclick=()=>{if(!P.ans.cycle){order=[];draw()}};
+  if(done){box.querySelector('#cyF').className='fb ok';box.querySelector('#cyF').textContent='Solved in '+done.n+(done.n===1?' try':' tries')+'.'}
+  draw();
+ },
+ loop(el){
+  const a=P.ans.loop||{};const box=document.createElement('div');el.append(box);
+  box.innerHTML='<p class="small">In pairs or groups. Your loop appears on the presenter’s wall.</p>'+LOOPF.map(f=>'<label class="small" style="display:block;margin-top:10px">'+f[1]+'</label><textarea data-f="'+f[0]+'" maxlength="120" placeholder="'+esc(f[2])+'" style="min-height:54px"></textarea>').join('')+'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="small" id="lpS"></span><button class="btn-gold" type="button">Post my loop</button></div>';
+  box.querySelectorAll('textarea').forEach(t=>t.value=a[t.dataset.f]||'');if(a.task)box.querySelector('#lpS').textContent='Posted ✓';
+  box.querySelector('button').onclick=()=>{const o={};box.querySelectorAll('textarea').forEach(t=>o[t.dataset.f]=clip(t.value,120));const n=LOOPF.filter(f=>o[f[0]]).length;if(n<4){box.querySelector('#lpS').textContent='Fill at least the task and three steps.';return}P.ans.loop=o;award('loop',25,'loop');box.querySelector('#lpS').textContent='Posted ✓ You can edit and repost.'};
+ },
+ crit(el){
+  el.insertAdjacentHTML('beforeend','<p class="ar" style="text-align:center;color:var(--gold2)">«الْبِرُّ حُسْنُ الْخُلُقِ، وَالْإِثْمُ مَا حَاكَ فِي نَفْسِكَ»</p><p><b>Score your own iteration loop on each criterion.</b> <span class="small">E = not yet · OT = on track · S = secure</span></p>');
+  const a=P.ans.crit||{s:[]};const box=document.createElement('div');box.className='match';el.append(box);
+  box.innerHTML=CRIT.map((c,i)=>'<div class="row"><p style="margin:0 0 8px">'+esc(c)+'</p><div class="esel" data-i="'+i+'">'+EOS.map((e,k)=>'<button type="button" data-k="'+k+'" class="'+(a.s[i]===k?'pick':'')+'">'+e+'</button>').join('')+'</div></div>').join('');
+  box.onclick=e=>{const b=e.target.closest('.esel button');if(!b)return;const i=+b.parentNode.dataset.i,k=+b.dataset.k;const cur=P.ans.crit||{s:[]};cur.s=cur.s.slice();cur.s[i]=k;P.ans.crit=cur;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('pick',x===b));if(CRIT.every((c,j)=>cur.s[j]!=null))award('crit',15,'crit');saveP()};
+  const t=document.createElement('div');el.append(t);textQ(t,'crit5','Suggest a fifth criterion for a “prophetic” lesson (optional).',{max:90,xp:0});
+ },
+ notice(el){poll(el,'notice','Which prophetic move worked best on you today?',PRIN,{xp:5})},
+ exit(el){
+  poll(el,'exit3','3 · Prophetic practices you saw today',PRIN,{multi:3,xp:0});
+  poll(el,'exit2','2 · INSPIRED letters you will strengthen',LET.map((L,i)=>LN(i)),{multi:2,xp:0});
+  textQ(el,'exit1','1 · One task you will iterate with students next term',{big:1,max:160,xp:0});
+  el.addEventListener('click',()=>setTimeout(()=>{if((P.ans.exit3||[]).length===3&&(P.ans.exit2||[]).length===2&&P.ans.exit1)award('exit',20,'exit')},60));
+ },
+ final(el){
+  const x=sumXP(),w=H.win;let h='<div style="text-align:center"><p class="small">Your final score</p><p class="bigcode" style="font-size:64px">'+x+'</p><p>XP · <b>'+rankOf(x)+'</b> · '+Object.keys(P.badges).length+' badges</p>';
+  if(w){const myTeam=tkey(ME.team)&&tkey(ME.team)===tkey(w.team),me=w.pid&&w.pid===String(ME.pid).slice(0,16);
+    h+='<div class="win" style="grid-template-columns:1fr"><div class="card">'+confetti()+'<p class="small" style="margin:0">Winning team</p><b>'+esc(w.team||'—')+'</b>'+(myTeam?'<p style="margin:0;color:var(--gold2)"><b style="font-size:20px">That’s your team. Mabrook!</b></p>':'')+'</div><div class="card">'+confetti()+'<p class="small" style="margin:0">Top participant</p><b>'+esc(w.name||'—')+'</b>'+(me?'<p style="margin:0;color:var(--gold2)"><b style="font-size:20px">That’s you. Mabrook!</b></p>':'')+'</div></div>'}
+  else h+='<p class="small">'+(ME.role==='solo'?'Well done for completing the workshop!':'Look up: the winners are about to be announced.')+'</p>';
+  el.innerHTML=h+'</div>';
+ },
+ feedback(el){poll(el,'fb','How would you rate this workshop?',FB,{xp:5});textQ(el,'fb_txt','One suggestion to improve it (optional)',{max:160,xp:0})},
+};
+function matchGame(el,key,rows,opts,ans,xpEach,badge,need){
+  const done=P.ans[key];const box=document.createElement('div');el.append(box);
+  const order=shuffle(opts.map((o,k)=>k));
+  box.innerHTML='<div class="match">'+rows.map((r,i)=>'<div class="row" data-i="'+i+'">'+r.top+'<select data-i="'+i+'"><option value="">Choose…</option>'+order.map(k=>'<option value="'+k+'">'+esc(opts[k])+'</option>').join('')+'</select><p class="fb"></p></div>').join('')+'</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px"><span class="small" id="mS"></span><button class="btn-gold" type="button">Submit answers</button></div>';
+  const sels=[...box.querySelectorAll('select')];
+  const show=a=>{sels.forEach((s,i)=>{s.value=a[i];s.disabled=true;const row=s.parentNode,ok=a[i]===ans[i];row.classList.add(ok?'ok':'no');row.querySelector('.fb').className='fb '+(ok?'ok':'no');row.querySelector('.fb').textContent=ok?'Correct':'Best match: '+opts[ans[i]]});box.querySelector('button').classList.add('hide');const r=a.filter((v,i)=>v===ans[i]).length;box.querySelector('#mS').textContent=r+' of '+ans.length+' correct'};
+  if(done){show(done);return}
+  box.querySelector('button').onclick=()=>{const a=sels.map(s=>s.value===''?null:+s.value);if(a.includes(null)){box.querySelector('#mS').textContent='Answer every row first.';return}
+    P.ans[key]=a;const r=a.filter((v,i)=>v===ans[i]).length;award(key==='jig'?'jigsaw':key,r*xpEach,r>=need?badge:null);show(a)};
+}
+
+/* timer tick for participant & host */
+let SOUND=LS.get('pp_sound',true),AC=null,rang=0;
+function unlockAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function beep(n){if(!SOUND)return;try{unlockAudio();if(!AC)return;const t0=AC.currentTime;for(let i=0;i<n;i++){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=i%2?660:880;g.gain.setValueAtTime(0.0001,t0+i*.32);g.gain.exponentialRampToValueAtTime(0.35,t0+i*.32+.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+i*.32+.26);o.connect(g).connect(AC.destination);o.start(t0+i*.32);o.stop(t0+i*.32+.28)}}catch(e){}}
+document.addEventListener('pointerdown',unlockAudio,{once:true});
+setInterval(()=>{
+  const left=H.tEnd-Date.now(),lab=H.phase==='rev'?'Answers':'Activity';
+  let txt='';if(H.tEnd){txt=left>0?lab+' ⏱ '+fmt(left):(left>-8000?lab+': time’s up!':'')}
+  ['pTimer','hTimer','sTimer'].forEach(id=>{const t=document.getElementById(id);if(t){t.textContent=txt;t.classList.toggle('low',H.tEnd&&left<30000)}});
+  if(H.tEnd&&left<=0&&left>-2000&&rang!==H.tEnd){rang=H.tEnd;if(ME.role==='h'||ME.role==='solo')beep(6);else{try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}}
+  const c=document.getElementById('hClock');if(c){const el=H.start?Math.floor((Date.now()-H.start)/1000):0,plan=startAt(H.step);c.textContent='Session '+mmss(Math.max(0,el))+' / '+mmss(TOTAL)+(H.start?' · '+(el-plan>60?'behind by '+mmss(el-plan):plan-el>60?'ahead by '+mmss(plan-el):'on time'):'');}
+},500);
+
+/* ================= HOST ================= */
+let saveT=0;
+async function startHost(code,fresh){
+  ME.role='h';ME.code=code;LS.set('pp_hostcode',code);
+  $('#landing').classList.add('hide');$('#hostView').classList.remove('hide');
+  if(!fresh)Object.assign(H,LS.get('pp_hoststate_'+code,{}));else H={step:0,reveal:false,tEnd:0,ts:Date.now(),phase:'',start:0};
+  const saved=LS.get('pp_agg_'+code,{});if(!fresh)for(const k in saved){const r=saved[k]||{};AGG[k]={name:clip(r.name,24)||'Someone',team:clip(r.team,24),xp:+r.xp||0,ans:san(r.ans),on:false}}
+  const ok=await joinChan(code,'host-'+ME.pid,ms=>onPeersHost({peers:ms.map(m=>({presence:m}))}));if(!ok)chan=null;
+  publishLive();renderHost();
+}
+function onPeersHost(ch){
+  const online=new Set();
+  ch.peers.forEach(p=>{const pr=p.presence||{};if(pr.role!=='p'||!pr.pid)return;const id=String(pr.pid).slice(0,16);online.add(id);
+    AGG[id]={name:clip(pr.name,24)||'Someone',team:clip(pr.team,24),xp:Math.max(0,Math.min(MAXXP,+pr.xp||0)),ans:san(pr.ans),on:true}});
+  for(const k in AGG)if(!online.has(k))AGG[k].on=false;
+  schedule();
+}
+function san(a){const o={};if(!a||typeof a!=='object')return o;const num=v=>Number.isInteger(v)?v:null;const arr=(v,n)=>Array.isArray(v)?v.slice(0,n).map(num):undefined;
+  ['road','notice','hook_done','muflis_least','cycle_try','fb'].forEach(k=>{if(num(a[k])!=null)o[k]=a[k]});
+  ['open','hook_why','hook_gave','muflis','exit1','crit5','fb_txt'].forEach(k=>{if(typeof a[k]==='string'&&a[k])o[k]=clip(a[k],200)});
+  ['verses','jig','exit3','exit2','res_try','res_use'].forEach(k=>{const v=arr(a[k],8);if(v)o[k]=v});
+  if(a.apply&&typeof a.apply==='object'&&num(a.apply.l)!=null&&a.apply.l>=0&&a.apply.l<8)o.apply={l:a.apply.l,t:clip(a.apply.t,200)};
+  if(a.cycle&&typeof a.cycle==='object')o.cycle={n:num(a.cycle.n)||1};
+  if(a.loop&&typeof a.loop==='object'){o.loop={};LOOPF.forEach(f=>{if(typeof a.loop[f[0]]==='string')o.loop[f[0]]=clip(a.loop[f[0]],120)})}
+  if(a.crit&&Array.isArray(a.crit.s))o.crit={s:a.crit.s.slice(0,4).map(num)};
+  return o}
+let rT=0;function schedule(){clearTimeout(rT);rT=setTimeout(()=>{renderLive();saveResults()},300)}
+function publishLive(){
+  H.ts=Date.now();LS.set('pp_hoststate_'+ME.code,H);
+  const d={step:H.step,reveal:H.reveal,tEnd:H.tEnd,ts:H.ts,win:winData(),phase:H.phase,start:H.start};
+  if(chan){try{chan.track(Object.assign({role:'h',code:ME.code},d));chan.send({type:'broadcast',event:'live',payload:d})}catch(e){}}
+}
+function saveResults(){clearTimeout(saveT);saveT=setTimeout(()=>{const agg={};for(const k in AGG){const a=AGG[k];agg[k]={name:a.name,team:a.team,xp:a.xp,ans:a.ans}}LS.set('pp_agg_'+ME.code,agg)},1500)}
+function startTimer(ph){const s=STEPS[H.step],sec=ph==='rev'?s.b:s.a;if(!H.start)H.start=Date.now();H.phase=ph;H.tEnd=sec?Date.now()+sec*1000:0;unlockAudio()}
+function go(d){const was=H.step;H.step=Math.max(0,Math.min(STEPS.length-1,H.step+d));H.reveal=false;if(H.step!==was)startTimer('act');publishLive();renderHost()}
+function renderHost(){
+  const s=STEPS[H.step];
+  $('#hudInfo').innerHTML='<span class="chip">Room <span class="code">'+esc(ME.code)+'</span></span><span class="chip" id="hCount"></span><span class="chip timer" id="hTimer"></span><span class="chip" id="hClock"></span>'+(chan?'':'<span class="chip" style="color:var(--red)">Live room not connected</span>');
+  $('#stage').innerHTML='<div class="kick"><span>Station '+(H.step+1)+' / '+STEPS.length+'</span><span>·</span><span>activity '+mmss(s.a)+(s.b?' · answers '+mmss(s.b):'')+'</span><span class="bigtimer" id="sTimer"></span></div>'+insp(s.lit)+STAGE[s.id](H.reveal);
+  stageHooks();renderLive();
+}
+const people=()=>Object.values(AGG);
+function tally(get,n){const c=new Array(n).fill(0);let tot=0;people().forEach(p=>{const v=get(p.ans);if(v==null)return;tot++;[].concat(v).forEach(k=>{if(k>=0&&k<n)c[k]++})});return {c,tot}}
+function bars(labels,t,okIdx){const mx=Math.max(1,...t.c);return labels.map((l,i)=>'<div class="bar'+(okIdx===i?' ok':'')+'"><span>'+esc(l)+'</span><b>'+t.c[i]+'</b><div class="tr"><i style="width:'+(t.c[i]/mx*100)+'%"></i></div></div>').join('')}
+function words(get){const m={};people().forEach(p=>{const v=get(p.ans);if(!v)return;const k=String(v).toLowerCase().trim();if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,40)}
+function cloud(get){const w=words(get);if(!w.length)return '<p class="muted">Waiting for answers…</p>';const mx=w[0][1];return '<div class="cloud">'+w.map(([t,n])=>'<span style="font-size:'+(16+28*n/mx)+'px">'+esc(t)+'</span>').join('')+'</div>'}
+function wall(items){if(!items.length)return '<p class="muted">Nothing posted yet.</p>';return '<div class="wall">'+items.join('')+'</div>'}
+function answered(key){return people().filter(p=>p.ans&&p.ans[key]!=null).length}
+function renderLive(){
+  const ps=people(),on=ps.filter(p=>p.on).length,s=STEPS[H.step];
+  const c=$('#hCount');if(c)c.innerHTML='<b>'+on+'</b> online · '+ps.length+' joined';
+  let h='<div class="ctrl"><button id="hPrev">◀ Back</button><button class="btn-gold" id="hNext">Next ▶</button></div><div class="ctrl"><button id="hA">▶ Activity '+mmss(s.a)+'</button><button id="hB"'+(s.b?'':' disabled')+'>▶ Go through answers '+mmss(s.b)+'</button></div><div class="ctrl"><button id="hRev">'+(H.reveal?'Hide reveal':'Reveal')+'</button><button id="hT1">+1 min</button><button id="hT0">Stop timer</button><button id="hSnd">'+(SOUND?'Sound on':'Sound off')+'</button></div>';
+  h+='<h3 style="margin-top:6px">Live: '+esc(s.t)+'</h3>'+(LIVE[s.id]?LIVE[s.id]():'<p class="muted">No responses at this station.</p>');
+  h+='<details><summary class="small">Today’s solo PIN</summary><p style="margin:6px 0"><b class="code" style="font-size:22px;color:var(--gold2);letter-spacing:.2em">'+soloPin()+'</b> <span class="small">for anyone who can’t join live</span></p></details>';
+  h+='<details style="margin-top:auto"><summary class="small">Who’s here ('+ps.length+')</summary><div class="people" style="margin-top:8px">'+ps.map(p=>'<span class="chip'+(p.on?'':' off')+'">'+esc(p.name)+(p.team?' · '+esc(p.team):'')+' · '+p.xp+'</span>').join('')+'</div></details>';
+  $('#live').innerHTML=h;
+  $('#hPrev').onclick=()=>go(-1);$('#hNext').onclick=()=>go(1);
+  $('#hRev').onclick=()=>{H.reveal=!H.reveal;publishLive();renderHost()};
+  $('#hA').onclick=()=>{startTimer('act');publishLive();renderLive()};
+  $('#hB').onclick=()=>{startTimer('rev');H.reveal=true;publishLive();renderHost()};
+  $('#hSnd').onclick=()=>{SOUND=!SOUND;LS.set('pp_sound',SOUND);if(SOUND){unlockAudio();beep(1)}renderLive()};
+  $('#hT1').onclick=()=>{if(!H.phase)H.phase='act';H.tEnd=Math.max(Date.now(),H.tEnd)+60000;publishLive();renderLive()};
+  $('#hT0').onclick=()=>{H.tEnd=0;H.phase='';publishLive();renderLive()};
+  {const sl=document.getElementById('stageLive');if(sl)sl.innerHTML=STAGELIVE[s.id]?STAGELIVE[s.id]():''}
+}
+document.addEventListener('keydown',e=>{if(ME.role!=='h'||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='PageDown')go(1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(-1);if(e.key==='r'){H.reveal=!H.reveal;publishLive();renderHost()}});
+function stageHooks(){const w=document.getElementById('stageLive');if(w)w.addEventListener('click',e=>{const n=e.target.closest('.note');if(n){const big=document.getElementById('spot');if(big){big.innerHTML=n.innerHTML;big.classList.remove('hide')}}})}
+
+/* team scores = average XP so team sizes don't matter */
+function teams(){const g={};people().forEach(p=>{const k=tkey(p.team);if(!k)return;(g[k]=g[k]||{k,names:{},m:[]}).m.push(p);g[k].names[p.team]=(g[k].names[p.team]||0)+1});
+  return Object.values(g).map(x=>({k:x.k,label:Object.entries(x.names).sort((a,b)=>b[1]-a[1])[0][0],m:x.m}))}
+function teamBoard(){return teams().map(t=>{const avg=Math.round(t.m.reduce((a,p)=>a+p.xp,0)/t.m.length);return {label:t.label,n:t.m.length,avg}}).sort((a,b)=>b.avg-a.avg)}
+
+/* ===== projected stage content (static text only; live bits filled by STAGELIVE) ===== */
+const A=(ar,en,ref)=>'<p class="ar" style="color:var(--gold2);margin:0">'+ar+'</p>'+(en?'<p style="margin:.2em 0">'+en+'</p>':'')+(ref?'<p class="small" style="margin:0">'+ref+'</p>':'');
+const STAGE={
+ open(r,solo){return '<div class="grid2" style="align-items:center"><div>'+(solo?'':'<p class="ar" style="font-size:1.6em;color:var(--gold2);margin:0">بِسْمِ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللَّهِ</p><p class="ar" style="margin:.4em 0 0">رَبِّ اشْرَحْ لِي صَدْرِي، وَيَسِّرْ لِي أَمْرِي،<br>وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي، يَفْقَهُوا قَوْلِي</p><p class="small">Ta-Ha 20:25–28</p>')+'<div class="card" style="margin-top:14px"><h3>Disclaimers</h3><p style="margin:0"><b>This workshop is:</b> a personal reflection based on my experiences and observations; a symbiosis of ideas from various fields and subjects.</p><p style="margin:.5em 0 0"><b>This workshop <span style="color:var(--red);font-weight:800">IS NOT</span>:</b> the propagation of any belief, ideology or philosophy; a definite claim that could never be challenged.</p></div></div><div style="text-align:center"><p class="small" style="margin:0">Join on your phone · room code</p><div class="bigcode">'+esc(ME.role==='h'?ME.code:'')+'</div><p class="small">Open <b style="color:var(--ink)">'+esc((location.host+location.pathname).replace(/index\.html$/,''))+'</b>, type the code, name your team.</p><div id="stageLive"></div></div></div>'},
+ title(){return '<div style="text-align:center;padding-top:4vh"><p class="ar" style="font-size:1.7em;color:var(--gold2)">«إِنَّ اللَّهَ لَمْ يَبْعَثْنِي مُعَنِّتًا وَلَا مُتَعَنِّتًا، وَلَكِنْ بَعَثَنِي مُعَلِّمًا مُيَسِّرًا»</p><p style="font-size:20px">“Allah did not send me to be harsh, or cause harm, but He has sent me to teach and make things easy.”</p><p class="small">Narrated by Muslim</p><h1 style="margin-top:4vh">Taught to Teach: The INSPIRED Model in Light of the Qur’anic and Prophetic Methodology</h1><p class="muted">A 45-minute PD workshop for UPC / Interlink</p></div>'},
+ hook(r){return '<div class="grid2"><div class="card">'+A('«ارْجِعْ فَصَلِّ فَإِنَّكَ لَمْ تُصَلِّ»','A man prayed in the mosque, then greeted the Prophet ﷺ. The reply: “Go back and pray, for you have not prayed.” This happened three times. Only then did the man say: “I do not know any better than this, so teach me.”','al-Bayhaqi, al-Sunan al-Kubra (ed. al-Turki) 3/456; also in al-Bukhari and Muslim')+'</div><div><h3>Think · Pair · Groups</h3><ol style="margin:0;padding-left:1.2em;font-size:19px"><li>Why not correct him straight away?</li><li>What did the delay give the learner?</li><li>Have you ever done this in your classroom?</li></ol></div></div><div id="stageLive"></div>'+(r?'<div class="reveal"><h3>The twist: all four reasons are in the classical commentaries</h3><div class="grid2"><p style="margin:0"><b>Teaching after a request sticks better.</b> al-Sindi: «لم يعلِّمه أولاً، بل تركه حتى يطلب» (notes to Musnad Ahmad, al-Risala ed., 31/331)</p><p style="margin:0"><b>A deeper lesson for him and for everyone watching.</b> al-Nawawi: «أبلغ في تعريفه وتعريف غيره» (Sharh Muslim 4/109)</p><p style="margin:0"><b>He might have fixed it himself.</b> al-Kirmani, al-Kawakib al-Darari 5/125</p><p style="margin:0"><b>It shows how serious the matter is.</b> al-Saharanfuri, Badhl al-Majhud 4/315</p></div><p class="small" style="margin-bottom:0">Hold on to your answers: this man is the thread of our workshop.</p></div>':'')},
+ road(){const O=[['Identify','Qur’anic and prophetic principles that underpin how people learn'],['Map','each letter of Interlink’s INSPIRED model to a prophetic teaching practice'],['Design','an iteration loop (attempt → feedback → retry) for one Interlink level'],['Commit','to one change you will try with your students next term']];const GR=[[['open','title','hook'],'Welcome & puzzle','Think-Pair'],[['road','muflis'],'Roadmap & “Who is bankrupt?”','Live word cloud'],[['verses'],'Qur’anic foundations','Verse match'],[['jigsaw','research','resquiz','apply'],'INSPIRED in the Sunnah & contemporary research','Jigsaw · research gallery · quiz · apply'],[['cycle','loop'],'Iteration: the man who prayed','Design a loop'],[['crit','notice'],'Inner criteria & reflection','Co-built rubric'],[['exit','final','feedback'],'Commitment, winners & feedback','Exit card · awards · rating']];const G=GR.map(g=>{const i0=STEPS.findIndex(x=>x.id===g[0][0]),i1=STEPS.findIndex(x=>x.id===g[0][g[0].length-1]);return [Math.round(startAt(i0)/60)+'–'+Math.round(startAt(i1+1)/60),g[1],g[2]]});
+  return '<h2>By the end of these 45 minutes you will be able to</h2><div class="grid4">'+O.map(o=>'<div class="card"><h3 style="color:var(--gold2)">'+o[0]+'</h3><p style="margin:0">'+o[1]+'</p></div>').join('')+'</div><h3 style="margin-top:20px">Our 45 minutes</h3><div class="lb">'+G.map(g=>'<div><b>'+g[0]+'</b><span>'+g[1]+'</span><span class="small">'+g[2]+'</span></div>').join('')+'</div>'},
+ muflis(r){return '<div class="grid2"><div class="card" style="text-align:center">'+A('«أَتَدْرُونَ مَا الْمُفْلِسُ؟»','“Do you know who is bankrupt?”','Narrated by Muslim; text in al-Bayhaqi, al-Baʿth wa al-Nushur')+'</div><div><h3>Type one word or phrase</h3><p class="muted">Who is “bankrupt”? Your answers build the cloud.</p></div></div><div id="stageLive"></div>'+(r?'<div class="reveal"><p>The Companions said the same: <span class="ar" style="font-size:1.1em">«المُفلِسُ فينا مَن لا دِرهَمَ له ولا مَتاعَ»</span>, “the bankrupt among us is the one with no dirham and no goods.” The Prophet ﷺ then redefined it: the one who comes on the Day of Judgement with prayer, fasting and zakah, but who insulted, slandered and wronged others, and whose good deeds are handed to them until nothing is left.</p><h3>What did the Prophet ﷺ do?</h3><div class="grid4"><div class="card">Asked before telling</div><div class="card">Drew out the learners’ existing idea</div><div class="card">Built the new concept on top of the old one</div><div class="card">Created productive surprise, which aids memory</div></div><p class="small" style="margin-bottom:0">Classroom link: before teaching “thesis statement”, ask students what a thesis is. Teach into their answers.</p></div>':'')},
+ verses(r){return '<p class="muted">Match each verse with its principle on your phone. 2 minutes.</p><div class="grid2">'+VERSES.map(v=>'<div class="card">'+A(v.ar,v.en,v.ref)+(r?'<p style="margin:.5em 0 0;color:var(--mint)"><b>'+v.k+':</b> '+v.p+'</p>':'')+'</div>').join('')+'</div><div id="stageLive"></div>'},
+ research(){return '<p class="muted" style="margin:0 0 10px">Twelve recent studies read the Qur’an and Sunnah as a teaching method. Each card is one method, its basis, the research behind it and a classroom move, aligned with an INSPIRED principle.</p><div class="grid4">'+RES.map(x=>'<div class="card" style="padding:10px"><div style="display:flex;gap:8px;align-items:center"><span class="letter" style="width:28px;height:28px">'+LET[x.l][0][0]+'</span><b style="font-size:13px;color:var(--blue)">'+esc(LET[x.l][1])+'</b></div><p style="margin:.4em 0 .2em;font-weight:700;line-height:1.25">'+esc(x.m)+'</p>'+(x.ar?'<p class="ar" style="font-size:1em;margin:0;color:var(--gold2)">'+x.ar+'</p><p class="small" style="margin:0">'+esc(x.ref)+'</p>':'')+'<p class="small" style="margin:.3em 0;color:var(--ink)">'+esc(x.b)+' <span style="color:var(--mute)">('+esc(x.c)+')</span></p><p class="small" style="margin:0;color:var(--blue)"><b>Try:</b> '+esc(x.mv)+'</p></div>').join('')+'</div><div id="stageLive"></div>'},
+ resquiz(){return '<div class="grid2"><div class="card"><h3>1 · Which 3 methods do you already use most?</h3><p class="small" style="margin:0">Choose exactly three on your phone.</p></div><div class="card"><h3>2 · Which two methods will you try next term?</h3><p class="small" style="margin:0">Choose exactly two.</p></div></div><div id="stageLive"></div>'},
+ jigsaw(r){return (r?'<h3>INSPIRED in the Sunnah</h3><div class="lb">'+CARDS.map(c=>'<div style="grid-template-columns:44px minmax(0,1.2fr) minmax(0,1fr)"><span class="letter">'+LET[c.l][0][0]+'</span><span><span class="ar" style="font-size:1.05em">'+c.ar+'</span><br><span class="small">'+esc(LET[c.l][1])+' · '+esc(c.en)+'</span></span><span><b>'+esc(c.pr)+'</b><br><span class="small">'+esc(c.mv)+'</span></span></div>').join('')+'</div>':'<h3>Interlink’s INSPIRED learning model</h3><div class="grid4">'+LET.map(L=>'<div class="card"><span class="letter">'+L[0][0]+'</span> <b>'+L[1]+'</b><p class="small" style="margin:.4em 0 0">'+L[2]+'</p></div>').join('')+'</div><p class="muted">In teams: match each verse or hadith card on your phones to the letter it shows best. Then: what exactly did the Prophet ﷺ do as a teacher?</p><p class="small">Source: interlink.edu/curriculum</p>')+'<div id="stageLive"></div>'},
+ apply(){return '<h2 style="font-size:28px">Write one concrete classroom activity for an INSPIRED letter / prophetic principle</h2><p class="muted">3 minutes to write on your phones, then each team has 75 seconds to teach the room. Tap a card to spotlight it.</p><div id="spot" class="reveal hide" style="font-size:22px"></div><div id="stageLive"></div>'},
+ cycle(r){return '<div class="grid2"><div><p class="muted">On your phones: put the six stages in order. Wrong? “Go back and try again”: that is the lesson.</p><div id="stageLive"></div></div><div>'+(r?'<div class="seq">'+CYCLE.map((c,i)=>'<div class="card" style="'+(i===3?'border-color:var(--gold)':'')+'"><b>'+(i+1)+'. '+c[0]+'</b><p class="small" style="margin:.3em 0 0">'+c[1]+'</p></div>').join('')+'</div><div class="reveal"><h3>Why it works</h3><ul style="margin:0"><li>The learner discovers the gap himself (D, I)</li><li>Teaching starts when he asks: he is ready (N, S)</li><li>Feedback is short; the work is the learner’s (E)</li><li>He was guided to the criterion: calmness in each position (inner criteria)</li></ul><p class="small" style="margin-bottom:0">Repetition is also prophetic: when he spoke a word, he repeated it three times so it would be understood (al-Bukhari).</p></div>':'<div class="card" style="text-align:center;padding:40px"><p class="ar" style="color:var(--gold2)">«ارْجِعْ فَصَلِّ فَإِنَّكَ لَمْ تُصَلِّ»</p><p class="muted">The cycle is revealed after the game.</p></div>')+'</div></div>'},
+ loop(){return '<h2 style="font-size:28px">Your turn: design an iteration loop</h2><p class="muted">In pairs or groups, choose one task (a paragraph or essay, a 2-minute talk, a reading summary, a dialogue…) and post your loop: Attempt → Signal → Retry → Ask & teach → Own it.</p><p class="small">Example: students write a 3-paragraph problem–solution essay → teacher underlines one sentence: “Is this your topic sentence?” → rewrite twice → mini-lesson on topic sentences → checklist for self-check.</p><div id="spot" class="reveal hide" style="font-size:20px"></div><div id="stageLive"></div>'},
+ crit(){return '<div class="grid2"><div class="card">'+A('«الْبِرُّ حُسْنُ الْخُلُقِ، وَالْإِثْمُ مَا حَاكَ فِي نَفْسِكَ»','“Righteousness is good character, and sin is what wavers in your soul.”','The Prophet ﷺ gave al-Nawwas an inner measure, not only a list of rules (Muslim).')+'</div><div><h3>Score your own loop: E · OT · S</h3><p class="muted">This is what we ask of students: build the criteria, then judge their own work by them.</p></div></div><div id="stageLive"></div>'},
+ notice(){const N=[['1','Dialogue','Think-Pair, live poll, teach-back'],['2','Need','The poll answers shaped the explanation'],['3','Ease','Short tasks, clear steps, no lecture'],['4','Working together','Teams taught the room'],['5','Inner measure','You scored your own loop'],['6','Reflection','Self-scoring and the exit card'],['7','Modelling','A worked example before your loop'],['8','Riddle','The opening puzzle and card discovery']];
+  return '<h2>Did you notice? You just learned the prophetic way, and it was INSPIRED</h2><div class="grid2">'+N.map((n,i)=>'<div class="card" style="display:flex;gap:12px;align-items:center"><span class="letter">'+LET[i][0][0]+'</span><span><b>'+n[1]+'</b> · '+n[2]+'</span></div>').join('')+'</div><p class="muted" style="margin-top:14px">“Nothing here is new to our tradition. INSPIRED gives us a shared vocabulary for it.”</p>'},
+ exit(){return '<div class="grid2" style="align-items:center"><div><h2>Exit card: 3 – 2 – 1</h2><p><b>3</b> prophetic practices you saw today · <b>2</b> principles or INSPIRED letters you will strengthen · <b>1</b> task you will iterate with students next term</p><p class="ar" style="color:var(--gold2)">«ارْجِعْ فَصَلِّ»</p><p class="muted">Every learner deserves a second attempt.</p></div><div id="stageLive"></div></div>'},
+ final(r){const w=winData();return (r&&w?'<div class="win"><div class="card">'+confetti()+'<p class="small" style="margin:0">Winning team</p><b>'+esc(w.team||'—')+'</b><p class="small" style="margin:0">highest average XP</p></div><div class="card">'+confetti()+'<p class="small" style="margin:0">Top participant</p><b>'+esc(w.name||'—')+'</b><p class="small" style="margin:0">highest XP overall</p></div></div>':'<div class="card" style="text-align:center;padding:28px;margin-bottom:14px"><h2 style="margin:0">And the winners are…</h2><p class="muted" style="margin:.4em 0 0">Press Reveal to announce the winning team and the top participant.</p></div>')+'<h3>Team standings</h3><div id="stageLive"></div>'},
+ feedback(){return '<div class="grid2"><div><h2>How did this workshop do?</h2><p class="muted">Rate it on your phone, from E-- to S++.</p><div id="stageLive"></div></div><div><p class="ar" style="font-size:1.5em;color:var(--gold2);text-align:center">اللَّهُمَّ انْفَعْنَا بِمَا عَلَّمْتَنَا، وَعَلِّمْنَا مَا يَنْفَعُنَا، وَزِدْنَا عِلْمًا</p><p class="muted" style="text-align:center">Jazakum Allahu khayran.</p><h3>a) Classical sources</h3><ul class="small refs"><li>The Qur’an (2:31, 16:125, 18:66, 20:25–28, 38:29, 96:1), Hafs from ʿAsim: Shamela Qur’an database</li><li>al-Bukhari, <i>al-Sahih</i> (ed. al-Bugha), 4/1506: the Trench</li><li>al-Bayhaqi, <i>al-Sunan al-Kubra</i> (ed. al-Turki): the man who prayed (3/456); Jibril (9/199); “Pray as you have seen me pray” (4/546)</li><li>al-Bayhaqi, <i>Shuʿab al-Iman</i> 9/409: al-birr wa al-ithm; <i>al-Baʿth wa al-Nushur</i>: the bankrupt; <i>al-Madkhal</i>: the palm tree, repeating three times</li><li>ʿAbd al-Ghani al-Maqdisi, <i>Nihayat al-Murad</i> 2/94: “He used to space out his reminders” (agreed upon)</li><li>Ibn Battal, <i>Sharh Sahih al-Bukhari</i> 9/296; ʿAbd al-Haqq al-Ishbili, <i>al-Jamʿ bayna al-Sahihayn</i></li><li>al-Nawawi, <i>Sharh Muslim</i> 4/109; al-Kirmani, <i>al-Kawakib al-Darari</i> 5/125; al-Saharanfuri, <i>Badhl al-Majhud</i> 4/315; al-Sindi in <i>Musnad Ahmad</i> (al-Risala) 31/331</li><li>Model: Interlink Language Centers, <i>The INSPIRED Learning Model</i>, interlink.edu/curriculum</li></ul><h3>b) Contemporary references (APA), used in Stations 8–9</h3><ul class="small refs apa"><li>Abu Ghuddah, A. al-F. (2015). <i>Muhammad, the perfect teacher: An insight into his teaching methods</i> (M. Mahomedy, Trans.). Muslims at Work Publications.</li><li>Abu Ghuddah, A. F. (2017). <i>Prophet Muhammad: The teacher</i> (M. Z. Abu Ghuddah, Trans.). Claritas Books. (Original work published 1996)</li><li>Achmadin, B. Z., Anggraini, R. D., Ulum, M. S., &amp; Masuwd, M. (2025). Prophetic Education: Understanding the Relevance of Qur’anic Verses in the Context of Modern Education. <i>Al-Riwayah: Jurnal Kependidikan, 17</i>(2), 204–231.</li><li>Albshkar, H., Rayhan, A., Alashkham, W., Abouzied, A., Masoud, M., &amp; Alati, W. (2026). Prophetic Educational Practices and Their Relevance to Contemporary Student-Centered Learning: A Qualitative Thematic Study of Authentic Hadiths. <i>Action Research Journal Indonesia (ARJI), 8</i>(4), 1238–1257.</li><li>ÂŞIK EV, H. (2017). LEARNING-TEACHING METHODS OF THE PROPHET MUHAMMAD (PBUH). <i>Journal of International Social Research/Uluslararası Sosyal Araştırmalar Dergisi, 10</i>(50), 462.</li><li>Fitria, T. N. (2024). The Prophet’s style learning method: Prophetic learning in English language teaching (ELT) to students. <i>International Journal of Business, Humanities, Education and Social Sciences (IJBHES), 6</i>(1), 1–15.</li><li>Kusumawati, A. J. (2017). A prophetic approach in maximizing IELTS band score. In <i>International Conference on Research Developments in Humanities, Social Sciences and Interdisciplinary Studies (RDHSSIS-17)</i>.</li><li>Mujahid, H. M. N., Raza, M. A., Fatima, M., Khalid, A., &amp; Azeem, Q. (2023). Instructional strategies of the last Prophet Muhammad (PBUH): Relevance and adaptation into modern teaching practice. <i>Journal of Positive School Psychology, 7</i>(6), 567–578.</li><li>Pratama, A. R. (2022, August). Development of learning methods based on prophetic pedagogics. In <i>Proceedings International Conference on Education Innovation and Social Science</i> (pp. 150–155).</li><li>Rafiq-uz-Zaman, M., &amp; Nadeem, M. A. (2026). Integrating prophetic teaching methods into 21st-century Islamic education: A systematic review of pedagogical practices from Sirah Nabawiyah. <i>Journal of Teaching and Education for Scholars, 3</i>(1), 73–92.</li><li>Rakha, M. A., Bilal, H. M., &amp; Malik, M. S. M. (2025). Integrating Prophetic Teaching Methodologies into Contemporary Teaching Methodologies—Review of Contemporary Educational Theories and their Relevance with Prophetic Pedagogy. <i>AL-JAMEI Research Journal, 3</i>(2), 121–137.</li><li>SABIQ, A. H. A. (2018). PROPHETIC LEARNING IN ELT. <i>Tarling: Journal of Language Education, 1</i>(2), 69–96.</li></ul></div></div>'}
+};
+/* live bits shown on the projected stage */
+const STAGELIVE={
+ open(){const ps=people();return '<div class="people" style="justify-content:center;margin-top:10px">'+ps.map(p=>'<span class="chip'+(p.on?'':' off')+'">'+esc(p.name)+'</span>').join('')+'</div>'},
+ hook(){return '<div class="grid2" style="margin-top:14px"><div><h3>Why not correct him straight away?</h3>'+wall(people().filter(p=>p.ans.hook_why).map(p=>'<div class="note"><b>'+esc(p.name)+'</b>'+esc(p.ans.hook_why)+'</div>'))+'</div><div><h3>What did the delay give him?</h3>'+cloud(a=>a.hook_gave)+'</div></div>'},
+ muflis(){return cloud(a=>a.muflis)},
+ resquiz(){const L=RES.map(x=>LET[x.l][0][0]+' · '+x.m);return '<div class="grid2" style="margin-top:12px"><div><h3>Already used most</h3>'+bars(L,tally(a=>a.res_use,8))+'</div><div><h3>Will try next term</h3>'+bars(L,tally(a=>a.res_try,8))+'</div></div>'},
+ verses(){if(!H.reveal)return '<p class="muted" style="margin-top:12px">'+answered('verses')+' submitted · answers stay hidden until you reveal.</p>';return '<h3 style="margin-top:14px">Class accuracy</h3>'+VERSES.map((v,i)=>{const t=people().filter(p=>p.ans.verses);const ok=t.filter(p=>p.ans.verses[i]===i).length;return '<div class="bar ok"><span>'+v.ref+' → '+v.k+'</span><b>'+(t.length?Math.round(ok/t.length*100):0)+'%</b><div class="tr"><i style="width:'+(t.length?ok/t.length*100:0)+'%"></i></div></div>'}).join('')},
+ jigsaw(){const t=people().filter(p=>p.ans.jig);if(!H.reveal)return '<p class="muted">'+t.length+' submitted.</p>'+teamAcc('jig',CARDS.map(c=>c.l));return '<h3 style="margin-top:14px">Class accuracy per card</h3><div class="grid2">'+CARDS.map((c,i)=>{const ok=t.filter(p=>p.ans.jig[i]===c.l).length;return '<div class="bar ok"><span>'+LET[c.l][0][0]+' · '+esc(c.pr)+'</span><b>'+(t.length?Math.round(ok/t.length*100):0)+'%</b><div class="tr"><i style="width:'+(t.length?ok/t.length*100:0)+'%"></i></div></div>'}).join('')+'</div>'+teamAcc('jig',CARDS.map(c=>c.l))},
+ apply(){return wall(people().filter(p=>p.ans.apply&&p.ans.apply.t).map(p=>'<div class="note"><b>'+esc(LET[p.ans.apply.l]?LN(p.ans.apply.l):'')+' · '+esc(p.name)+'</b>'+esc(p.ans.apply.t)+'</div>'))},
+ cycle(){const t=people().filter(p=>p.ans.cycle||p.ans.cycle_try);const first=t.filter(p=>p.ans.cycle&&p.ans.cycle.n===1).length,solved=t.filter(p=>p.ans.cycle).length;return '<div class="grid2" style="margin-top:10px"><div class="card" style="text-align:center"><p class="bigcode" style="font-size:56px">'+solved+'</p><p class="small" style="margin:0">solved</p></div><div class="card" style="text-align:center"><p class="bigcode" style="font-size:56px">'+first+'</p><p class="small" style="margin:0">first try</p></div></div><p class="muted">Still iterating: '+(t.length-solved)+'</p>'},
+ loop(){return wall(people().filter(p=>p.ans.loop).map(p=>{const l=p.ans.loop;return '<div class="note"><b>'+esc(p.name)+(p.team?' · '+esc(p.team):'')+' · '+esc(l.task||'')+'</b>'+['a','s','r','t','o'].map((k,i)=>l[k]?'<div><b style="display:inline">'+(i+1)+'.</b> '+esc(l[k])+'</div>':'').join('')+'</div>'}))},
+ crit(){const rows=CRIT.map((c,i)=>{const t=tally(a=>a.crit&&a.crit.s?a.crit.s[i]:null,3),n=Math.max(1,t.tot);return '<div class="card" style="margin-top:8px"><p style="margin:0 0 6px">'+esc(c)+'</p><div style="display:flex;height:22px;border-radius:8px;overflow:hidden">'+[['#c0392b',0],['#f18b37',1],['#205596',2]].map(([col,k])=>'<i style="width:'+(t.c[k]/n*100)+'%;background:'+col+'"></i>').join('')+'</div><p class="small" style="margin:4px 0 0">E '+t.c[0]+' · OT '+t.c[1]+' · S '+t.c[2]+'</p></div>'}).join('');
+  const sug=people().filter(p=>p.ans.crit5).map(p=>'<div class="note"><b>'+esc(p.name)+'</b>'+esc(p.ans.crit5)+'</div>');return rows+'<h3 style="margin-top:14px">Fifth criterion, from the room</h3>'+wall(sug)},
+ exit(){return '<div class="card"><h3>Top practices</h3>'+bars(PRIN,tally(a=>a.exit3,8))+'</div>'},
+ final(){const tb=teamBoard();const top=topPeople().slice(0,8);return '<div class="lb">'+tb.map((x,i)=>'<div><b>'+(i+1)+'</b><span>'+esc(x.label)+' <span class="small">('+x.n+'/'+MAXTEAM+(x.n>MAXTEAM?' · over the limit':'')+')</span></span><b>'+x.avg+' XP avg</b></div>').join('')+'</div><h3 style="margin-top:18px">Top scorers</h3><div class="lb">'+top.map((p,i)=>'<div><b>'+(i+1)+'</b><span>'+esc(p.name)+' <span class="small">'+rankOf(p.xp)+'</span></span><b>'+p.xp+'</b></div>').join('')+'</div>'},
+ feedback(){return bars(FB,tally(a=>a.fb,9))},
+};
+function teamAcc(key,ans){const T=teams();if(!T.length)return '';return '<h3 style="margin-top:12px">Team accuracy</h3>'+T.map(t=>{const m=t.m.filter(p=>p.ans[key]);const tot=m.length*ans.length,ok=m.reduce((a,p)=>a+p.ans[key].filter((v,i)=>v===ans[i]).length,0);const pc=tot?Math.round(ok/tot*100):0;return '<div class="bar"><span>'+esc(t.label)+' <span class="small">('+m.length+')</span></span><b>'+pc+'%</b><div class="tr"><i style="width:'+pc+'%"></i></div></div>'}).join('')}
+/* side-panel summaries */
+const LIVE={
+ open(){return '<p><b>'+answered('open')+'</b> expectations shared</p>'+wall(people().filter(p=>p.ans.open).map(p=>'<div class="note"><b>'+esc(p.name)+'</b>'+esc(p.ans.open)+'</div>'))},
+ hook(){return '<p class="small">'+answered('hook_why')+' reasons · '+answered('hook_gave')+' phrases</p><h3>Done this in class?</h3>'+bars(['Yes, often','Sometimes','Not yet','Not sure'],tally(a=>a.hook_done,4))},
+ road(){return bars(['Identify','Map','Design','Commit'],tally(a=>a.road,4))},
+ muflis(){return '<p class="small">'+answered('muflis')+' words in the cloud</p><h3>Move used least</h3>'+bars(['Asking before telling','Drawing out ideas','Building new on old','Productive surprise'],tally(a=>a.muflis_least,4))},
+ resquiz(){return '<p><b>'+answered('res_use')+'</b> chose methods they use · <b>'+answered('res_try')+'</b> chose methods to try</p>'},
+ verses(){return '<p>'+answered('verses')+' of '+people().length+' submitted</p>'+teamBoardHTML()},
+ jigsaw(){return '<p>'+answered('jig')+' of '+people().length+' submitted</p>'+teamBoardHTML()},
+ apply(){return '<p>'+people().filter(p=>p.ans.apply).length+' activities posted</p>'+bars(LET.map((L,i)=>LN(i)),tally(a=>a.apply?a.apply.l:null,8))},
+ cycle(){return teamBoardHTML()},
+ loop(){return '<p>'+answered('loop')+' loops posted</p>'+teamBoardHTML()},
+ crit(){return '<p>'+answered('crit')+' self-scores</p>'},
+ notice(){return bars(PRIN,tally(a=>a.notice,8))},
+ exit(){return '<h3>Letters to strengthen</h3>'+bars(LET.map((L,i)=>LN(i)),tally(a=>a.exit2,8))+'<h3>Next-term tasks</h3>'+wall(people().filter(p=>p.ans.exit1).map(p=>'<div class="note"><b>'+esc(p.name)+'</b>'+esc(p.ans.exit1)+'</div>'))},
+ final(){return teamBoardHTML()},
+ feedback(){return '<p><b>'+answered('fb')+'</b> ratings</p><h3>Suggestions</h3>'+wall(people().filter(p=>p.ans.fb_txt).map(p=>'<div class="note"><b>'+esc(p.name)+'</b>'+esc(p.ans.fb_txt)+'</div>'))}
+};
+function topPeople(){return Object.entries(AGG).map(([pid,p])=>Object.assign({pid},p)).sort((a,b)=>b.xp-a.xp)}
+function winData(){if(STEPS[H.step].id!=='final'||!H.reveal)return null;const t=teamBoard()[0],p=topPeople()[0];return {team:t?t.label:'',name:p?p.name:'',pid:p?String(p.pid).slice(0,16):''}}
+function confetti(){let h='<span class="confetti" aria-hidden="true">';for(let i=0;i<18;i++)h+='<i style="left:'+(i*5.5+2)+'%;background:'+['#e36c09','#205596','#f18b37','#63a5e0'][i%4]+';animation-delay:'+(i%6*.4)+'s"></i>';return h+'</span>'}
+function teamBoardHTML(){return '<h3>Team standings</h3><div class="lb">'+teamBoard().map((x,i)=>'<div><b>'+(i+1)+'</b><span>'+esc(x.label)+' <span class="small">('+x.n+'/'+MAXTEAM+(x.n>MAXTEAM?' · over the limit':'')+')</span></span><b>'+x.avg+'</b></div>').join('')+'</div>'}
+}
+</script>
+</body>
+</html>
